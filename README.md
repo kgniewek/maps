@@ -1,17 +1,17 @@
 # Maps for timemaps.co
 
-Open maps that you can browse, animate over time and share on [timemaps.co](https://timemaps.co). Every map is a folder with a few plain text files. Anyone can add one.
+Open maps that you can browse, animate over time and share on [timemaps.co](https://timemaps.co). Every map is a folder with a few plain text files, and anyone can add one.
 
 ## Add your map
 
 1. Fork this repo.
-2. Create a folder inside `data/`. **The folder name is the title of your map**, for example `data/Roman Colonies and Cities Founded, 338 BCE-150 CE`.
+2. Create a folder inside `data/`. **The folder name is the title of your map**, for example `data/Roman Colonies and Cities Founded, 338 BCE-150 CE`. Leave out only these characters: `\ / : * ? " < > |`
 3. Put these files in it:
 
 | File | Needed | What it is |
 | --- | --- | --- |
-| `map.csv` | yes | The places on the map |
-| `README.md` | yes | The text shown next to the map |
+| `map.csv` | yes | The places and events on the map |
+| `README.md` | yes | A short text about the subject, with one picture and your sources |
 | `cover.webp` | yes | A picture of the map itself, 16:9, about 800 px wide, under 1 MB |
 | `routes.csv` | no | Lines drawn on the map (journeys, borders, roads) |
 
@@ -20,25 +20,42 @@ Open maps that you can browse, animate over time and share on [timemaps.co](http
 
 Don't edit `data.csv` by hand except for the `category` and `description` of your own map. The script keeps what you type there.
 
+## Quality first
+
+A shorter map that is right is always better than a longer one that is padded. Please don't add duplicates, guesses or invented entries just to make a map bigger. If the history can't support more rows, stop there. Maps with doubtful data will be sent back.
+
 ## map.csv
 
-One row per place. The first row is a header. Only `lat` and `lng` are required, but give every place a `name`.
+One row per place or event. Use exactly these thirteen columns, in this order, each with its header:
 
 ```
-name,lat,lng,note,color,icon,start,end
-Capua,41.1,14.2,First colony in Campania,#dc2626,,-0338-01-01,-0338-12-31
+name,lat,lng,note,color,start,end,icon,layer,description,size,country,precision
 ```
 
-| Column | Meaning |
+| Column | What goes in it |
 | --- | --- |
-| `name` | Name of the place |
-| `lat`, `lng` | Decimal degrees (`41.89`, `12.49`) |
-| `note` | Short text shown in the place's details |
-| `color` | A hex colour such as `#2563eb` |
-| `icon` | One emoji or up to three letters |
-| `start`, `end` | Dates for the timeline: `1347`, `1347-10` or `1347-10-01`. BCE years are negative: `-0338-01-01` |
+| `name` | Name of the place or event |
+| `lat`, `lng` | Decimal degrees with 4 decimals, taken from a reliable source (Wikipedia, Wikidata, GeoNames, an official site) or from a place you know for certain. If a point is only approximate (a region, a ship at sea, a disputed site), use the best known point and write "approximate location" in the note |
+| `note` | Short context only. Country and precision belong in their own columns |
+| `color` | A hex colour such as `#2563eb`, one per layer. Pick colours that are easy to tell apart |
+| `start` | `YYYY-MM-DD` in the Gregorian calendar. If only the month or year is known, use the first day of it and say so in `precision` |
+| `end` | For anything that lasted (a battle, a campaign, a journey, a reign, a construction) when the end is known. Leave it empty for single moments |
+| `icon` | Exactly one emoji, the same for the same type of row. Leave it empty only if no single emoji fits or every row would get the same one |
+| `layer` | The group used for filtering, see below |
+| `description` | One to three sentences, in sentence case, ending with a full stop. Confident facts only, not a repeat of the note |
+| `size` | `1`, `2` or `3` for how important the entry is: minor, notable or major. Use all three, and keep `3` for the few that are truly major |
+| `country` | The country the place is in today |
+| `precision` | How exact the start date is: `day`, `month`, `season` or `year`. Never present an estimate as exact |
 
-Any other column is kept and shown as extra information.
+Sort the rows by `start`, save the file as UTF-8 and put quotes around fields that contain commas. You may add extra columns after `precision`, with single lowercase headers, if they add real value. Fill them with checked values or leave them empty, and never put image links in them.
+
+### Layers
+
+Layers let people filter the map, and the animation already shows place and time, so don't group by region or period unless nothing better fits. Group by what the entries are: event type, cause, outcome, side or faction, scale or severity, kind of site, or theme. A map about earthquakes might use magnitude classes, a map about suffrage might use who got the vote. Use 3 to 8 layers with short, clear names, and give each layer at least 8 rows (merge or drop the smaller ones). The map is richer when icons and layers carry different information.
+
+### Dates before year 1
+
+If your subject really reaches into BCE, write a minus before the year, with 1 to 4 digits: `-1177-01-01` is 1177 BCE and `-0044-03-15` is 44 BCE. There is no year 0, so `-0001` is 1 BCE and the next year is `0001`. Never write "BC", "BCE" or "AD" in the date columns. Sort the BCE rows first, from the most negative year. Many ancient dates are estimates, so use the lowest honest `precision` and write "approximate" in the note where scholars disagree. If your subject is entirely CE, don't use BCE dates at all and don't go earlier than year 1.
 
 ## routes.csv
 
@@ -46,13 +63,26 @@ One row per point of a line. Rows with the same `route` name make one line, and 
 
 ```
 route,lat,lng,color,note,start,end
-Hannibal's march,41.9,12.5,#7c3aed,Crossing of the Alps,-0218-05-01,-0218-10-01
-Hannibal's march,45.1,6.9,,,,
+Hannibal's march,41.9000,12.5000,#7c3aed,Crossing of the Alps,-0218-05-01,-0218-10-01
+Hannibal's march,45.1000,6.9000,,,,
 ```
 
 ## README.md of a map
 
-Start with a `# Title` line, then describe the map: what it shows, where the data comes from, and any limits. The first picture in the text is used on the gallery card, so link a web picture you are allowed to use (Wikimedia Commons is a good source). To explain your icons, add a hidden legend, one icon and its meaning per line:
+Plain text about the subject itself, in the style of an encyclopedia or a documentary introduction.
+
+- Write three to five short paragraphs: what happened, where, when, who was involved, why it mattered and how it unfolded over time.
+- No title, no headings, no lists and no bold text. The folder name is the title.
+- Write only about the history. Don't mention the map, the site, markers, layers or the data, and don't address the reader with "you" or "we". If something is uncertain, say it about the history ("exact dates from this period are often disputed"), not about your file.
+- Add exactly one picture above the sources: a public domain image from Wikimedia Commons that shows the event, place or period itself, such as an artwork, an old map, an engraving or a historic photo. Not a logo, not a modern photo and not a loosely related portrait. Open the picture's `File:` page on commons.wikimedia.org and copy the file name exactly. It must end in `.jpg`, `.jpeg`, `.png` or `.webp`. Remove the `File:` prefix, replace spaces with `_`, and write `(` as `%28` and `)` as `%29`. Put the picture on its own line and a short caption in italics on the next line:
+
+```
+![short description](https://commons.wikimedia.org/wiki/Special:FilePath/FILE_NAME?width=960)
+*Title, author*
+```
+
+- The first picture in the text is also the one used on the gallery card.
+- Only if your icons might not be clear, add one hidden legend just above the sources, one icon and 1 to 3 words per line. If the icons are obvious, skip it:
 
 ```
 <!-- legend
@@ -60,6 +90,8 @@ Start with a `# Title` line, then describe the map: what it shows, where the dat
 ⚓ Port
 -->
 ```
+
+- End with the sources. The word `Sources:` stands alone on its own line, and each link goes on its own line below it, one working `https://` link per line. Use stable pages that you know exist, such as Wikipedia articles, Commons categories or the top level of a museum, government or official database. No deep links you are unsure of, and never an invented link.
 
 ## data.csv
 
@@ -73,8 +105,8 @@ The gallery reads this one file instead of opening every folder. `build_index.py
 
 ## Rules
 
-- Only add data you made yourself or may share, and say where it comes from in the map's README.
-- Keep pictures to ones you have the right to link, and respect their licences.
+- Only add data you made yourself or may share, and give your sources in the map's README.
+- Only link pictures you have the right to use, and respect their licences.
 - No personal data about private people.
 
 ## Licence
