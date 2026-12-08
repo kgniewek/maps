@@ -14,4 +14,4 @@ The full rules for each file are in [CONTRIBUTING.md](CONTRIBUTING.md). In short
 
 ## Licence
 
-The maps, texts and data in this repo are released to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): use them for anything, no credit needed. The script `build_index.py` is under the MIT licence. See [LICENSE](LICENSE). Pictures that maps link to keep their own licences.
+The maps, texts and data in this repo are released to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): use them for anything, no credit needed. The script `build_index.py` is under the MIT licence. See [LICENSE](LICENSE). Pictures that maps link to keep their own licences. This does not cover the timemaps.co website or its source code, which are not part of this repository and are not licensed here.
