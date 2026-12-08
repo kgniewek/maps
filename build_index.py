@@ -7,17 +7,16 @@ Two ways to use it, same file:
 Run it from anywhere:
     python build_index.py
 
-Columns written: name, markers, start, end, category, description, routes, image
+Columns written: name, markers, start, end, category, description, routes
 - name:      the folder name
 - markers:   rows in map.csv with a valid lat and lng
 - start:     the earliest date found in the start and end columns
 - end:       the latest date found in the start and end columns
 - category / description: left empty for new maps. If data.csv already exists,
-  whatever you typed there is kept when the script runs again.
+  whatever you typed there (and the image column from add_images.py) is kept
+  when the script runs again. The old file is saved as data.csv.bak first.
 - routes:    "yes" if the folder also has a routes.csv
-- image:     the one picture of the map, so the gallery never has to open the README:
-             the first web picture (https link) in README.md, badges skipped; if there is
-             none, a picture file named in it, else cover.webp if the folder has one.
+Pictures are not handled here: run add_images.py after this script.
 If maps sit in Category/Name folders, the category is taken from the outer folder.
 """
 
@@ -29,13 +28,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DATA_DIR = HERE / "data" if (HERE / "data").is_dir() else HERE
 OUT = HERE / "data.csv"
-FIELDS = ["name", "markers", "start", "end", "category", "description", "routes", "image"]
+FIELDS = ["name", "markers", "start", "end", "category", "description", "routes"]
 SKIP_DIRS = {"node_modules", "app", "public", "src"}
-BADGE = re.compile(r"shields\.io|badgen\.net|badge\.fury\.io|/badges?/", re.I)
-IMG_MD = re.compile(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)")
-IMG_REF = re.compile(r"!\[[^\]]*\]\[([^\]]+)\]")
-IMG_BARE = re.compile(r"https?://[^\s)\]>\"']+\.(?:jpe?g|png|webp|gif|avif)(?:\?[^\s)\]>\"']*)?", re.I)
-IMG_HTML = re.compile(r"<img\b[^>]*?\bsrc\s*=\s*[\"']([^\"']+)[\"']", re.I)
 
 # 4-digit years, optional minus for BCE (-0044-03-15), optional month and day
 DATE_RE = re.compile(r"^\s*(-?\d{1,4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?")
@@ -75,29 +69,6 @@ def read_map(csv_path):
     return markers, min(dates), max(dates)
 
 
-def find_image(folder):
-    """First web picture (https link) in README.md, badges skipped; else a picture file named in it; else cover.webp."""
-    readme = folder / "README.md"
-    text = ""
-    if readme.is_file():
-        try:
-            text = re.sub(r"<!--[\s\S]*?-->", "", readme.read_text(encoding="utf-8-sig"))
-        except (OSError, UnicodeDecodeError):
-            text = ""
-    refs = {m.group(1).lower(): m.group(2) for m in re.finditer(r"^\s*\[([^\]]+)\]:\s*<?(\S+?)>?(?:\s|$)", text, re.M)}
-    found = [(m.start(), m.group(1)) for m in IMG_MD.finditer(text)]
-    found += [(m.start(), m.group(1)) for m in IMG_HTML.finditer(text)]
-    found += [(m.start(), refs[m.group(1).lower()]) for m in IMG_REF.finditer(text) if m.group(1).lower() in refs]
-    found += [(m.start(), m.group(0)) for m in IMG_BARE.finditer(text)]
-    urls = [u.strip() for _, u in sorted(found) if not BADGE.search(u)]
-    web = [u for u in urls if re.match(r"https?://", u, re.I)]
-    if web:
-        return web[0]
-    if urls:
-        return urls[0]
-    return "cover.webp" if (folder / "cover.webp").is_file() else ""
-
-
 def find_maps():
     """(category, folder) for every folder with a map.csv: directly in DATA_DIR, or one level deeper (Category/Name)."""
     out = []
@@ -122,7 +93,7 @@ def read_old():
         return {}
     with open(OUT, newline="", encoding="utf-8-sig") as f:
         return {
-            (r.get("name") or "").strip(): {"category": r.get("category", ""), "description": r.get("description", "")}
+            (r.get("name") or "").strip(): {"category": r.get("category", ""), "description": r.get("description", ""), "image": r.get("image", "")}
             for r in csv.DictReader(f)
         }
 
@@ -154,7 +125,7 @@ def main():
                 "category": kept.get("category", "") or outer,
                 "description": kept.get("description", ""),
                 "routes": "yes" if (folder / "routes.csv").is_file() else "",
-                "image": find_image(folder),
+                "image": kept.get("image", ""),
             }
         )
 
@@ -162,13 +133,19 @@ def main():
     for gone in sorted(set(old) - names):
         print(f"REMOVED from data.csv (folder no longer exists): {gone}")
 
+    # keep the previous index, so a bad run never destroys the categories and descriptions you typed
+    if OUT.exists():
+        OUT.with_name("data.csv.bak").write_bytes(OUT.read_bytes())
     # utf-8-sig so Excel shows non-English letters correctly; strip the BOM if you ever read it without a CSV parser
     with open(OUT, "w", newline="", encoding="utf-8-sig") as f:
-        w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
+        # the image column (filled by add_images.py) is kept if data.csv already has it
+        fields = FIELDS + ["image"] if any(r["image"] for r in rows) else FIELDS
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
 
     todo = sum(1 for r in rows if not r["category"] or not r["description"])
+    print(f"Read old categories/descriptions for {len(old)} maps from {OUT.name}.")
     print(f"Wrote {len(rows)} maps to {OUT}. {todo} still need a category or description.")
 
 
