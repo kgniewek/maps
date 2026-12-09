@@ -2,7 +2,7 @@
 r"""
 make_covers.py - makes a satellite cover.webp for every map folder, without a browser.
 
-Put this file in your app folder and run it from PowerShell / a terminal:
+Optional helper. Put this file in the root of the repo and run it from a terminal:
 
     pip install pillow requests
     python make_covers.py                      # every folder under .\data that has map.csv / routes.csv
@@ -11,9 +11,11 @@ Put this file in your app folder and run it from PowerShell / a terminal:
     python make_covers.py --only "Viking"      # only folders whose path contains this text
     python make_covers.py --no-labels          # satellite only, without place names
 
-It mirrors cover.ts: 1280x720 WebP, same padding, same pins (colour + icon),
-routes.csv lines, markers sorted top to bottom. Tiles come from Esri World Imagery
-(the same "Satellite" layer as the app) and are cached in .tile_cache next to this script.
+Makes a 640x360 WebP showing every place and route of the map as pins and lines.
+Folders that already have a cover.webp are skipped unless you use --force.
+Tiles come from Esri World Imagery (satellite) and Esri's place-name layer, and are cached in
+.tile_cache next to this script. Imagery (c) Esri and its data providers: the covers keep the
+licence of that imagery.
 """
 import argparse
 import csv

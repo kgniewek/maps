@@ -4,21 +4,21 @@ Thank you for adding a map. This page has everything a map needs to be accepted.
 
 ## How to add a map
 
+There are two ways to make the files: build the map in the web app on [timemaps.co](https://timemaps.co) and export it as a full package, or write the files by hand as described below. Then:
+
 1. Fork this repo.
-2. Create a folder inside `data/`. **The folder name is the title of your map**, for example `data/Roman Colonies and Cities Founded, 338 BCE-150 CE`. Leave out only these characters: `\ / : * ? " < > |`
-3. Put these files in it:
+2. Put your map's folder inside `data/`. **The folder name is the title of your map**, for example `data/Roman Colonies and Cities Founded, 338 BCE-150 CE`. Leave out only these characters: `\ / : * ? " < > |`
+3. Add one line for your map to `data.csv`, the index the gallery reads (see [data.csv](#datacsv) below). The optional script `build_index.py` can write that line for you.
+4. Open a pull request. Maps are reviewed before they appear on the site.
+
+What goes in the folder:
 
 | File | Needed | What it is |
 | --- | --- | --- |
 | `map.csv` | yes | The places and events on the map |
 | `README.md` | yes | A short text about the subject, with one picture and your sources |
-| `cover.webp` | yes | A picture of the map itself, 16:9, about 800 px wide, under 1 MB |
+| `cover.webp` | no | A picture of the map itself, 16:9. Without it the gallery card shows your README picture, or the logo. The web app can export one, or use `make_covers.py` |
 | `routes.csv` | no | Lines drawn on the map (journeys, borders, roads) |
-
-4. Run `python build_index.py` in the root of the repo. It updates `data.csv` for you.
-5. Open a pull request. Maps are reviewed before they appear on the site.
-
-Don't edit `data.csv` by hand except for the `category` and `description` of your own map. The script keeps what you type there.
 
 ## Quality first
 
@@ -95,13 +95,26 @@ Plain text about the subject itself, in the style of an encyclopedia or a docume
 
 ## data.csv
 
-The gallery reads this one file instead of opening every folder. `build_index.py` builds it:
+The gallery reads this one file instead of opening every folder, so every map needs a line in it. The columns:
 
-| Column | Filled by |
+| Column | What goes in it |
 | --- | --- |
-| `name`, `markers`, `start`, `end`, `routes` | the script, from your `map.csv` and `routes.csv` |
-| `image` | the script, from the first picture in your README |
-| `category`, `description` | you: one category and one or two sentences |
+| `name` | The folder name, exactly |
+| `markers` | How many rows `map.csv` has |
+| `start`, `end` | The earliest and latest date in the map. These drive the date slider |
+| `category` | One category, such as "Wars and Conflicts" |
+| `description` | One or two sentences |
+| `routes` | `yes` if the folder has a `routes.csv`, otherwise empty |
+| `image` | A picture link for the gallery card. Optional |
+
+You can fill the line in by hand. Keep the header row as it is and quote fields that contain commas.
+
+## Optional scripts
+
+Both scripts are optional helpers. The repo works without them.
+
+- `build_index.py` writes or updates the `data.csv` lines from your folders: counts, dates, routes and the card picture (the first picture in your README). It keeps the category and description you typed, and saves the old file as `data.csv.bak`. Run `python build_index.py` in the root of the repo.
+- `make_covers.py` makes a satellite `cover.webp` for every folder that doesn't have one. Run `pip install pillow requests`, then `python make_covers.py`. Options: `--force` redoes existing covers, `--only "text"` handles only folders whose path contains that text, `--no-labels` leaves out place names. It downloads map tiles, so it needs an internet connection.
 
 ## Rights and licence
 
@@ -112,6 +125,6 @@ By opening a pull request you confirm that:
 - the text is written in your own words. Don't copy text from Wikipedia or other websites, because it carries its own licence;
 - no personal data about private people is included.
 
-Coordinates, dates and other facts are not protected by copyright, but the way you write them up is, which is why the README text must be your own. Pictures are only linked and never stored here, so each one keeps its own licence. Link only pictures you have the right to use.
+Coordinates, dates and other facts are not protected by copyright, but the way you write them up is, which is why the README text must be your own. Pictures in a README are only linked, so each one keeps its own licence, and you should link only pictures you have the right to use. A `cover.webp` made from satellite map tiles also keeps the licence of the imagery it shows, so it is not covered by the public-domain release.
 
 If you find a map that breaks someone's rights or contains a mistake, open an issue and it will be fixed or removed.

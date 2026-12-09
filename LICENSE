@@ -11,9 +11,10 @@ part of this repository and are not licensed here.
    https://creativecommons.org/publicdomain/zero/1.0/legalcode
 
    Pictures that the maps link to are not part of this repository and keep
-   their own licences.
+   their own licences. Cover images (cover.webp) made from satellite map tiles
+   are not covered either: they keep the licence of the imagery they show.
 
-2. THE SCRIPT (build_index.py)
+2. THE SCRIPTS (build_index.py and make_covers.py)
 
    MIT License
 
